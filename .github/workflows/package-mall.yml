@@ -1,0 +1,37 @@
+name: Package Abandoned Mall world
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Новый мир/**"
+      - ".github/workflows/package-mall.yml"
+      - "tools/enable_pack.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout world
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Enable the mall datapack in level.dat
+        run: |
+          python -m pip install --disable-pip-version-check nbtlib
+          python tools/enable_pack.py
+      - name: Package complete Minecraft save
+        run: |
+          cd "Новый мир"
+          zip -qr "../Abandoned-Mall-26.2.zip" .
+      - name: Upload finished world
+        uses: actions/upload-artifact@v4
+        with:
+          name: Abandoned-Mall-26.2
+          path: Abandoned-Mall-26.2.zip
+          if-no-files-found: error
+          retention-days: 30
